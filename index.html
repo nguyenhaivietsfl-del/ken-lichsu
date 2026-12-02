@@ -700,9 +700,9 @@ window.KEN_SYNC = { app: 'lichsu' };
   function getq() { try { return JSON.parse(localStorage.getItem(qk())) || []; } catch (e) { return []; } }
   function setq(a) { try { localStorage.setItem(qk(), JSON.stringify(a.slice(-400))); } catch (e) {} }
   function snap() {
-    var q7 = 0, ok7 = 0, a7 = 0; for (var k = 6; k >= 0; k--) { var x = S.data.days[addDays(today(), -k)]; if (x) { q7 += x.q || 0; ok7 += x.ok || 0; if (x.q) a7++; } }
+    var q7 = 0, ok7 = 0, a7 = 0, v7 = 0; for (var k = 6; k >= 0; k--) { var x = S.data.days[addDays(today(), -k)]; if (x) { q7 += x.q || 0; ok7 += x.ok || 0; v7 += x.viol || 0; if (x.q) a7++; } }
     var AU = allUnits(), done = AU.filter(function (u) { return unitDone(u.id); }).length, nu = nextUnit(), ex = (S.data.exams || []).slice(-1)[0];
-    return { streak: streak(), acc7: q7 ? Math.round(ok7 / q7 * 100) : '', q7: q7, days7: a7, progress: done + '/' + AU.length + ' ngày học · ⭐' + (S.data.xp || 0), level: nu ? 'Đang học: Sử ' + nu.g + ' · Bài ' + nu.l + ' – ' + nu.t : 'Hoàn thành lộ trình', today: day().u + '/' + S.data.goal + ' ngày học hôm nay', report: ex ? 'Đề thi thử gần nhất: ' + ex.p + ' điểm (' + ex.d + ')' : '' };
+    return { streak: streak(), acc7: q7 ? Math.round(ok7 / q7 * 100) : '', q7: q7, days7: a7, viol7: v7, violTotal: S.data.violTotal || 0, progress: done + '/' + AU.length + ' ngày học · ⭐' + (S.data.xp || 0), level: nu ? 'Đang học: Sử ' + nu.g + ' · Bài ' + nu.l + ' – ' + nu.t : 'Hoàn thành lộ trình', today: day().u + '/' + S.data.goal + ' ngày học hôm nay', report: ex ? 'Đề thi thử gần nhất: ' + ex.p + ' điểm (' + ex.d + ')' : '' };
   }
   function push() {
     if (!URL || busy || !student || !S || student.sid === '__teacher__') return;
@@ -724,6 +724,13 @@ KT.sync(2500);
 </script>
 <script src="shared/teacher-preview.js"></script>
 <footer style="text-align:center;font-size:12.5px;line-height:1.6;color:#7a6a55;padding:18px 12px 24px;max-width:900px;margin:0 auto">Thiết kế và xây dựng: <b>ThS. Nguyễn Hải Việt</b> (School of Foreign Languages, Thai Nguyen University) &amp; <b>ThS. Trần Thị Kim Oanh</b> (Vo Nguyen Giap Upper Secondary School, Thai Nguyen Province)<br>Kiến thức trích theo SGK Lịch sử 10, 11, 12 – Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam); câu hỏi luyện tập từ bộ đề ôn thi TN THPT của các trường THPT và kho câu hỏi Đúng/Sai tham khảo<br><span style="opacity:.85">Tài liệu lưu hành nội bộ – For in-house use only</span></footer>
+<script>
+window.KEN_GUARD = {
+  active: function () { return !!(student && S && student.sid !== '__teacher__' && (SES || (EX && !EX.done) || document.querySelector('#app .opt, #app .ds, #app .tev, #app .mc, #app .flash, #app #chk'))); },
+  record: function (kind) { var d = day(); d.viol = (d.viol || 0) + 1; S.data.violTotal = (S.data.violTotal || 0) + 1; S.save(); if (window.KT) KT.ev('viol', kind, ''); return d.viol; }
+};
+</script>
+<script src="shared/ken-guard.js"></script>
 <script>window.KEN_ACCT={app:'lichsu',student:'kls_student',keys:['kls_'],skip:[]};</script>
 <script src="shared/ken-account.js"></script>
 </body>
