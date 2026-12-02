@@ -55,6 +55,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}.err{colo
 .kn li:before{content:"◆";position:absolute;left:6px;top:9px;color:var(--gold);font-size:12px}
 .kn li.sub{padding-left:42px;font-size:15px;color:#3f2f1c}.kn li.sub:before{content:"–";left:26px;top:7px;color:var(--red2);font-size:15px}
 .kn li.hd{padding-left:0;border:0;margin-top:8px;font-family:Georgia,serif;font-weight:800;color:var(--red);font-size:16.5px}.kn li.hd:before{display:none}
+.kn li.tlq{background:#fffbeb;border:1px dashed #e9c46a;border-left:4px solid var(--gold);border-radius:10px;margin:8px 0;padding:10px 12px;font-size:14.5px;font-style:italic;color:#4a3b22}.kn li.tlq:before{display:none}.kn .tlh{display:block;font-style:normal;font-weight:800;color:var(--red);font-size:13px;margin-bottom:3px}
 .kn b.dt{color:var(--red);background:#fef3c7;padding:0 3px;border-radius:4px;white-space:nowrap}.kn b.tm{color:#7c2d12}
 table.tl{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;background:#fff}table.tl td,table.tl th{border:1px solid #e3d4b4;padding:6px;vertical-align:top}table.tl tr:first-child td{background:#fef3c7;font-weight:700}
 .tblwrap{overflow-x:auto}
@@ -101,6 +102,7 @@ table.tl{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;backgro
 <script src="data/ls10.js"></script>
 <script src="data/ls11.js"></script>
 <script src="data/ls12.js"></script>
+<script src="data/ds.js"></script>
 <script>
 'use strict';
 var GRADES = [10, 11, 12], GD = {}, QS = [], QBY = {}, UBY = {}, CG = 12, DATA, LES, UNITS;
@@ -248,7 +250,8 @@ function renderHome() {
     '<div class="tool" data-tool="timeline"><div class="e">⏳</div><b>Dòng thời gian</b><span>Sắp xếp sự kiện</span></div>' +
     '<div class="tool" data-tool="match"><div class="e">🔗</div><b>Ghép nối</b><span>Mốc thời gian – sự kiện</span></div>' +
     '<div class="tool" data-tool="quick"><div class="e">⚡</div><b>Thử thách 60 giây</b><span>Trả lời nhanh, ghi điểm</span></div>' +
-    '<div class="tool" data-tool="wrong"><div class="e">📕</div><b>Sổ tay câu sai</b><span>' + Object.keys(S.data.wrong || {}).length + ' câu cần chú ý</span></div></div></div>';
+    '<div class="tool" data-tool="wrong"><div class="e">📕</div><b>Sổ tay câu sai</b><span>' + Object.keys(S.data.wrong || {}).length + ' câu cần chú ý</span></div></div>' +
+    '<div class="todo" data-tool="dsbank" style="margin-top:10px;background:linear-gradient(90deg,#eff6ff,#fff)"><div class="ic" style="background:#dbeafe">📚</div><div class="tx"><b>Kho câu hỏi Đúng/Sai Lịch sử 10 – 11 – 12</b><span>' + DSB.length + ' bộ đề · ' + DSB.reduce(function (s, x) { return s + x.q.length; }, 0) + ' câu – bộ câu hỏi tham khảo (biên soạn theo cả ba bộ sách)</span></div><div class="go">Vào ›</div></div></div>';
   html += '<div class="card"><h2>🗺️ Lộ trình Lịch sử ' + CG + ': ' + DATA.topics.length + ' chủ đề – ' + LES.length + ' bài</h2><div class="tabs"><div class="tab' + (curTopic < 0 ? ' on' : '') + '" data-t="-1">Tất cả</div>' + DATA.topics.map(function (t, i) { return '<div class="tab' + (curTopic === i ? ' on' : '') + '" data-t="' + i + '">' + esc(t.c) + '</div>'; }).join('') + '</div>';
   DATA.topics.forEach(function (T, ti) {
     if (curTopic >= 0 && curTopic !== ti) return;
@@ -335,12 +338,14 @@ function knHtml(k) {
     if (x.charAt(0) === '⊞') return '<li class="hd" style="font-family:inherit">' + tbl(x) + '</li>';
     if (x.slice(0, 2) === '##') return '<li class="hd">' + esc(x.slice(2)) + '</li>';
     if (x.charAt(0) === '+') return '<li class="sub">' + hl(x.replace(/^\+\s*/, '')) + '</li>';
+    if (x.slice(0, 2) === '>>') return '<li class="tlq"><span class="tlh">📜 ' + esc(x.slice(2).match(/^TƯ LIỆU\s*\d*\.?/i) ? x.slice(2).match(/^TƯ LIỆU\s*\d*\.?/i)[0] : 'Tư liệu') + '</span>' + esc(x.slice(2).replace(/^TƯ LIỆU\s*\d*\.?\s*/i, '')) + '</li>';
+    if (x.indexOf('💡') === 0) return '<li class="tlq" style="background:#ecfdf5;border-color:#34d399"><span class="tlh">💡 Em có biết</span>' + esc(x.replace(/^💡\s*(Em có biết:?)?\s*/i, '')) + '</li>';
     return '<li>' + hl(x) + '</li>';
   }).join('') + '</ul>';
 }
 function stepRead(st, next) {
   var D = st.D, plain = D.k.filter(function (x) { return x.charAt(0) !== '⊞'; }).map(function (x) { return x.replace(/^[#+\s]+/, ''); }).join('. ');
-  app.innerHTML = header() + '<div class="card"><h2 class="serif">' + esc(D.t) + '</h2><div class="row" style="margin-bottom:6px"><span class="kbtn" id="spk">🔊 Nghe đọc</span><span class="small muted">Đọc kĩ – các <b style="color:var(--red)">mốc thời gian</b> được tô màu để dễ nhớ.</span></div>' + knHtml(D.k) +
+  app.innerHTML = header() + '<div class="card"><h2 class="serif">' + esc(D.t) + '</h2><div class="row" style="margin-bottom:6px"><span class="kbtn" id="spk">🔊 Nghe đọc</span><span class="small muted">📗 Nội dung theo <b>SGK Lịch sử ' + SES.u.g + ' – Kết nối tri thức</b>. Các <b style="color:var(--red)">mốc thời gian</b> được tô màu để dễ nhớ.</span></div>' + knHtml(D.k) +
     '<div class="card" style="background:#fffbeb;margin-top:12px"><b>✍️ Mẹo ghi nhớ:</b> gấp máy lại, tự nói to 3 ý chính em vừa đọc. Sau đó bấm nút bên dưới để luyện tập.</div><button class="btn pri big" id="nx">Em đã đọc xong – Luyện tập ngay ›</button></div>';
   bindQuit(); $('#spk').onclick = function () { speak(D.t + '. ' + plain); };
   $('#nx').onclick = function () { if (window.speechSynthesis) speechSynthesis.cancel(); next(null); };
@@ -540,7 +545,9 @@ function buildExam(ls, mode, scopeName) {
   if (ls === 'mix') {
     var L12 = GD[12].LES.map(function (L) { return L.n; }), L10 = GD[10].LES.map(function (L) { return L.n; }), L11 = GD[11].LES.map(function (L) { return L.n; });
     m = spread('m', 3, 10, L10).concat(spread('m', 3, 11, L11), spread('m', 18, 12, L12)).sort(srt);
-    d = shuffle(spread('d', 1, 10, L10).concat(spread('d', 1, 11, L11))).slice(0, 1).concat(spread('d', 3, 12, L12)).sort(srt);
+    var d1011 = spread('d', 1, 10, L10).concat(spread('d', 1, 11, L11));
+    if (!d1011.length) d1011 = DSB.filter(function (s2) { return s2.g !== 12; }).reduce(function (a, s2) { return a.concat(s2.q.filter(function (q) { return q.t === 'd'; })); }, []);
+    d = shuffle(d1011).slice(0, 1).concat(spread('d', 3, 12, L12)).sort(srt);
   } else { m = spread('m', 24, CG).sort(srt); d = spread('d', 4, CG).sort(srt); }
   m.forEach(function (q) { q._ord = shuffle([0, 1, 2, 3]); }); d.forEach(function (q) { delete q._dso; });
   EX = { m: m, d: d, am: m.map(function () { return null; }), ad: d.map(function () { return [null, null, null, null]; }), cur: 0, mode: mode, scope: scopeName, end: Date.now() + 50 * 60000, done: false };
@@ -558,7 +565,7 @@ function drawExam() {
       q._ord.map(function (o, k) { var cls = EX.am[c] === o ? 'sel' : ''; if (EX.done) cls = o === q.a ? 'ok' : EX.am[c] === o ? 'bad' : ''; return '<button class="opt ' + cls + '" data-o="' + o + '"><span class="L">' + 'ABCD'[k] + '</span><span>' + esc(q.o[o]) + '</span></button>'; }).join('');
   } else {
     var di = c - EX.m.length;
-    body = '<div class="small muted">PHẦN II · Câu ' + (di + 1) + '/4 · Sử ' + q.g + ' · Bài ' + q.l + '</div>' + dsView(q, di, 4, EX.ad[di]).replace(/^<div class="small muted">.*?<\/div>/, '');
+    body = '<div class="small muted">PHẦN II · Câu ' + (di + 1) + '/4 · Sử ' + q.g + (q.l ? ' · Bài ' + q.l : '') + '</div>' + dsView(q, di, 4, EX.ad[di]).replace(/^<div class="small muted">.*?<\/div>/, '');
   }
   app.innerHTML = (EX.mode === 'exam' && !EX.done ? '<div class="timer">⏱ <span id="tm">50:00</span><span class="sp"></span><span class="small" style="font-weight:600">Đã làm ' + (EX.am.filter(function (x) { return x != null; }).length + EX.ad.filter(function (a) { return a.indexOf(null) < 0; }).length) + '/' + n + '</span></div>' : '') +
     '<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn" id="back" style="padding:6px 12px">‹ ' + (EX.done ? 'Kết quả' : 'Thoát') + '</button>' + (EX.done ? '' : '<button class="btn gold" id="sub">Nộp bài</button>') + '</div>' +
@@ -603,6 +610,7 @@ function tool(t) {
   else if (t === 'match') { var go2 = function () { stepMatch({ items: pickEvents(allEvents(), 5) }, null, go2); }; go2(); }
   else if (t === 'quick') quick();
   else if (t === 'wrong') wrongBook();
+  else if (t === 'dsbank') dsBank();
 }
 function quick() {
   var pool = QS.filter(function (q) { return q.g === CG && q.t === 'm' && q.s.length < 170 && !(q.c && q.c.length); }), sc = 0, n = 0, end = Date.now() + 60000, best = S.data.quickBest || 0;
@@ -622,6 +630,52 @@ function wrongBook() {
   app.innerHTML = '<div class="row" style="margin-bottom:8px"><button class="btn" id="back">‹ Trang chính</button>' + (ids.length ? '<button class="btn pri" id="pr">Luyện lại ' + Math.min(ids.length, 15) + ' câu</button>' : '') + '</div><div class="card"><h2>📕 Sổ tay câu sai</h2>' + (ids.length ? ids.slice(0, 60).map(function (k) { var q = QBY[k]; return '<div style="border-bottom:1px dashed #eadfc8;padding:8px 0"><span class="pill r">Sai ' + S.data.wrong[k] + ' lần</span> <span class="pill">Sử ' + q.g + ' · Bài ' + q.l + '</span><div style="margin-top:4px;font-weight:600">' + esc(q.s || 'Câu Đúng/Sai') + '</div><div class="small" style="color:var(--ok)">' + (q.t === 'm' ? '✓ ' + esc(q.o[q.a]) : q.o.map(function (s, i) { return 'abcd'[i] + ') ' + (q.a.charAt(i) === '1' ? 'Đúng' : 'Sai'); }).join(' · ')) + '</div></div>'; }).join('') : '<p class="muted">Chưa có câu sai nào. Tuyệt vời! 🎉</p>') + '</div>';
   $('#back').onclick = renderHome;
   if ($('#pr')) $('#pr').onclick = function () { ids.slice(0, 15).forEach(function (k) { S.data.srs[k] = S.data.srs[k] || { b: 0 }; S.data.srs[k].due = today(); }); startReview(); };
+}
+
+/* ===== Kho câu hỏi Đúng/Sai (góc riêng) ===== */
+var DSB = window.LSDS || [], dsG = 12;
+DSB.forEach(function (S2, i) { S2.k = 'ds' + S2.g + '_' + i; S2.q.forEach(function (q) { q.g = S2.g; q.set = S2.n; }); });
+function dsBank() {
+  window.scrollTo(0, 0); stopTimer();
+  var R0 = S.data.dsb || {};
+  var h = '<div class="row" style="margin-bottom:8px"><button class="btn" id="back">‹ Trang chính</button></div><div class="card"><h2>📚 Kho câu hỏi Đúng/Sai Lịch sử 10 – 11 – 12</h2><p class="small muted">Đây là <b>bộ câu hỏi tham khảo</b> do giáo viên các trường biên soạn theo <b>cả ba bộ sách</b> (Kết nối tri thức, Cánh diều, Chân trời sáng tạo), được để riêng, không trộn vào lộ trình học theo SGK Kết nối tri thức. Chấm điểm theo cách tính của đề TN THPT.</p><div class="tabs">' + [10, 11, 12].map(function (g) { return '<div class="tab' + (g === dsG ? ' on' : '') + '" data-dg="' + g + '">Lịch sử ' + g + '</div>'; }).join('') + '</div>';
+  DSB.forEach(function (S2, i) { if (S2.g !== dsG) return; var r = R0[S2.k], nd = S2.q.filter(function (q) { return q.t === 'd'; }).length;
+    h += '<div class="day' + (r ? ' done' : '') + '" data-set="' + i + '"><span class="dn">' + S2.q.length + ' câu</span><span class="dt">' + esc(S2.n) + '<br><small class="muted">' + nd + ' câu Đúng/Sai' + (S2.q.length > nd ? ' · ' + (S2.q.length - nd) + ' câu nhiều lựa chọn' : '') + '</small></span><span class="st">' + (r ? '⭐ ' + r.best + '%' : '') + '</span></div>'; });
+  h += '</div>';
+  app.innerHTML = h;
+  $('#back').onclick = renderHome;
+  app.onclick = function (e) { var t = e.target.closest('[data-dg]'); if (t) { dsG = +t.getAttribute('data-dg'); dsBank(); return; } var s2 = e.target.closest('[data-set]'); if (s2) dsRun(DSB[+s2.getAttribute('data-set')]); };
+}
+function dsRun(S2) {
+  var i = 0, pts = 0, max = 0, wr = [];
+  app.onclick = null;
+  function top() { return '<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn" id="back" style="padding:6px 12px">‹ Kho Đ/S</button><span class="pill b">Sử ' + S2.g + ' · ' + (i + 1) + '/' + S2.q.length + '</span></div><div class="small muted" style="margin-bottom:6px">📚 ' + esc(S2.n) + '</div>'; }
+  function show() {
+    window.scrollTo(0, 0);
+    if (i >= S2.q.length) {
+      var sc = Math.round(pts / Math.max(max, 1) * 100); S.data.dsb = S.data.dsb || {}; var r = S.data.dsb[S2.k] || { best: 0, n: 0 }; r.best = Math.max(r.best, sc); r.n++; S.data.dsb[S2.k] = r; addXP(Math.round(sc / 5)); S.save(); updateWho();
+      if (window.KT) KT.ev('dsbank', 'Kho Đ/S Sử ' + S2.g + ' – ' + S2.n, sc, { wrong: wr.slice(0, 30), nWrong: wr.length });
+      app.innerHTML = '<div class="card res"><div class="big">' + sc + '%</div><h2>Hoàn thành bộ câu hỏi</h2><p class="muted">' + esc(S2.n) + '</p><div class="row" style="justify-content:center"><button class="btn" id="ag">↻ Làm lại</button><button class="btn pri" id="bk">Chọn bộ khác</button></div></div>';
+      $('#ag').onclick = function () { dsRun(S2); }; $('#bk').onclick = dsBank; return;
+    }
+    var q = S2.q[i];
+    if (q.t === 'm') {
+      delete q._ord;
+      app.innerHTML = top() + '<div class="card q">' + mcqView(q, i, S2.q.length) + '<div id="fb"></div></div>'; var done = false;
+      app.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { if (done) return; done = true; var good = +b.getAttribute('data-o') === q.a; max += 1; if (good) pts += 1; else wr.push(q.s.slice(0, 140)); record(good);
+        app.querySelectorAll('.opt').forEach(function (x) { var o = +x.getAttribute('data-o'); if (o === q.a) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); });
+        $('#fb').innerHTML = '<div class="fb ' + (good ? 'ok">✔ Đúng rồi!' : 'bad">✘ Chưa đúng') + '</div><button class="btn pri big" id="nx">Tiếp ›</button>'; $('#nx').onclick = function () { i++; show(); }; }; });
+    } else {
+      var sel = [null, null, null, null];
+      app.innerHTML = top() + '<div class="card q">' + dsView(q, i, S2.q.length, sel) + '<div id="fb"><button class="btn pri big" id="chk" disabled>Kiểm tra</button></div></div>';
+      bindDs(app, sel, function () { $('#chk').disabled = sel.indexOf(null) >= 0; });
+      $('#chk').onclick = function () { var c = dsScore(q, sel), p = DSPTS[c]; pts += p; max += 1; if (c < 4) wr.push('[Đ/S] ' + q.o[0].slice(0, 90) + ' … ' + c + '/4'); for (var k = 0; k < 4; k++) record(String(sel[k]) === q.a.charAt(k));
+        app.querySelectorAll('.ds').forEach(function (row) { row.dataset.lock = 1; var k = +row.getAttribute('data-k'), a = q.a.charAt(k); row.querySelectorAll('button').forEach(function (b) { if (b.getAttribute('data-v') === a) b.classList.add('ok'); else if (b.classList.contains('on')) b.classList.add('bad'); }); });
+        $('#fb').innerHTML = '<div class="fb ' + (c === 4 ? 'ok' : 'bad') + '">Đúng ' + c + '/4 ý → ' + String(p).replace('.', ',') + ' điểm</div><button class="btn pri big" id="nx">Tiếp ›</button>'; $('#nx').onclick = function () { i++; show(); }; };
+    }
+    $('#back').onclick = function () { S.save(); dsBank(); };
+  }
+  show();
 }
 
 /* ===== Cài đặt ===== */
@@ -669,7 +723,7 @@ renderHome();
 KT.sync(2500);
 </script>
 <script src="shared/teacher-preview.js"></script>
-<footer style="text-align:center;font-size:12.5px;line-height:1.6;color:#7a6a55;padding:18px 12px 24px;max-width:900px;margin:0 auto">Created by <b>Nguyen Hai Viet</b> – Lecturer at School of Foreign Languages, Thai Nguyen University<br>Nội dung biên soạn theo SGK, KHBD Lịch sử 10, 11, 12 – Kết nối tri thức với cuộc sống, bộ câu hỏi Đúng/Sai và câu hỏi ôn thi TN THPT của các trường THPT<br><span style="opacity:.85">Tài liệu lưu hành nội bộ – For in-house use only</span></footer>
+<footer style="text-align:center;font-size:12.5px;line-height:1.6;color:#7a6a55;padding:18px 12px 24px;max-width:900px;margin:0 auto">Created by <b>Nguyen Hai Viet</b> – Lecturer at School of Foreign Languages, Thai Nguyen University<br>Kiến thức trích theo SGK Lịch sử 10, 11, 12 – Kết nối tri thức với cuộc sống (NXB Giáo dục Việt Nam); câu hỏi luyện tập từ bộ đề ôn thi TN THPT của các trường THPT và kho câu hỏi Đúng/Sai tham khảo<br><span style="opacity:.85">Tài liệu lưu hành nội bộ – For in-house use only</span></footer>
 <script>window.KEN_ACCT={app:'lichsu',student:'kls_student',keys:['kls_'],skip:[]};</script>
 <script src="shared/ken-account.js"></script>
 </body>
