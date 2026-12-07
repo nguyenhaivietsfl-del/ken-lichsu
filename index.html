@@ -486,6 +486,7 @@ function finishUnit() {
     '<div style="text-align:left;margin:12px 0">' + SES.scores.map(function (x) { return '<div class="row" style="justify-content:space-between;border-bottom:1px dashed #eadfc8;padding:6px 0"><span>' + x.name + '</span><b>' + x.s + '%</b></div>'; }).join('') + '</div>' +
     '<p class="small muted">+' + (first ? 50 : 20) + ' ⭐ hoàn thành ngày học · Câu sai đã được thêm vào lịch ôn tập ngắt quãng.</p>' +
     '<div class="row" style="justify-content:center"><button class="btn" id="again">↻ Học lại</button>' + (nu ? '<button class="btn pri" id="nxt">Ngày học tiếp theo ›</button>' : '') + '<button class="btn" id="hm">Trang chính</button></div></div>';
+  if (window.KEN_PASS) { var _t = 'Sử ' + u.g + ' · Bài ' + u.l + ' · ' + (u.kind === 'rev' ? 'Ôn tập' : 'Ngày ' + (u.i + 1)) + ' – ' + u.t; KEN_PASS.mount({ app: 'lichsu', key: u.id, title: _t, pct: sc, st: student }); }
   $('#again').onclick = function () { startUnit(u.id); }; $('#hm').onclick = renderHome; if (nu) $('#nxt').onclick = function () { if (d.u >= S.data.goal) modal('Đã đạt mục tiêu hôm nay 🎉', 'Em đã hoàn thành mục tiêu ' + S.data.goal + ' ngày học hôm nay. Học tiếp vẫn được, nhưng <b>học đều mỗi ngày</b> sẽ giúp nhớ lâu hơn học dồn.', 'Vẫn học tiếp', 'Để mai').then(function (y) { if (y) startUnit(nu.id); else renderHome(); }); else startUnit(nu.id); };
   SES = null;
 }
@@ -750,6 +751,7 @@ window.KEN_GUARD = {
 };
 </script>
 <script src="shared/ken-guard.js"></script>
+<script src="shared/ken-pass.js?v=1"></script>
 <script>window.KEN_ACCT={app:'lichsu',student:'kls_student',keys:['kls_'],skip:[]};</script>
 <script src="shared/ken-account.js"></script>
 </body>
